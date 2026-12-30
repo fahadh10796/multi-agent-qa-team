@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Agent QA Team — evidence demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #0d1117; color: #e6edf3; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 20px 56px; }
+  h1 { font-size: 1.7rem; margin-bottom: 4px; }
+  .tag { color: #7ee787; font-weight: 600; }
+  .note { color: #9da7b3; font-size: .92rem; }
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: .95rem; }
+  th, td { border: 1px solid #30363d; padding: 8px 10px; text-align: left; }
+  th { background: #161b22; }
+  .pass { color: #7ee787; font-weight: 700; }
+  .fail { color: #f85149; font-weight: 700; }
+  code, pre { font-family: ui-monospace, Menlo, monospace; }
+  pre { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 14px; overflow-x: auto; font-size: .85rem; }
+  a { color: #58a6ff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Multi-Agent QA Team</h1>
+  <p class="tag">One agent tests. Five agents verify.</p>
+  <p>Planner → Test Generator → Executor → Verifier → Reporter. The Verifier
+  does not trust the Executor: it re-queries the tools itself and catches wrong
+  claims. Sample run with mock tools and generic data — no API key needed.</p>
+
+  <h2>Happy path — verdict <span class="pass">PASS</span></h2>
+  <table>
+    <tr><th>Agent</th><th>Score</th><th>What it did</th></tr>
+    <tr><td>Planner</td><td>1.00</td><td>Plan with 6 steps</td></tr>
+    <tr><td>TestGenerator</td><td>1.00</td><td>3 cases (2 positive, 1 negative)</td></tr>
+    <tr><td>Executor</td><td>1.00</td><td>Ran cases via MCP-style API/Kafka/DB tools, claimed results</td></tr>
+    <tr><td>Verifier</td><td>1.00</td><td>Re-checked 3 claims independently: 3/3 correct</td></tr>
+    <tr><td>Reporter</td><td>1.00</td><td>Evidence report (JSON + Markdown) assembled</td></tr>
+  </table>
+
+  <h2>Flawed Executor — verdict <span class="fail">FAIL</span> (caught)</h2>
+  <p>The Executor falsely claims the invalid-currency case was stored
+  successfully. The Verifier re-queries the DB and enquiry API, finds no record
+  (HTTP 404), and flags <strong>1 mismatch</strong> — Verifier score 0.67,
+  team verdict FAIL, exit code 1. Agents checking each other, not one agent
+  grading its own homework.</p>
+
+  <h2>Run it</h2>
+  <pre>git clone https://github.com/fahadh10796/multi-agent-qa-team
+cd multi-agent-qa-team
+python3 main.py</pre>
+  <p class="note">Python 3.10+ standard library only. 10 unit tests, CI on
+  Python 3.10 + 3.12. Source and design notes:
+  <a href="https://github.com/fahadh10796/multi-agent-qa-team">github.com/fahadh10796/multi-agent-qa-team</a></p>
+</main>
+</body>
+</html>
